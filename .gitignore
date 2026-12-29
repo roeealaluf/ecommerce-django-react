@@ -1,2 +1,28 @@
-/**/env
-*__pycache__*
+# Python
+__pycache__/
+*.pyc
+env/
+.venv/
+
+# Django
+db.sqlite3
+staticfiles/
+media/
+
+# Environment / secrets
+.env
+
+# Node
+node_modules/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

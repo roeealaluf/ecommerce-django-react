@@ -1,42 +1,63 @@
-<h1 align=center>E-Commerce Website with Django + React & Redux</h1>
-<h2 align=center>Otaku House - Anime Merchandise and Cosplay Shop</h2>
+# E-Commerce DevOps Project
 
-## ✨ [Live Link - Otaku House](https://otakuhouse.herokuapp.com/)
+A production-style DevOps pipeline and AWS infrastructure built around a Django + React e-commerce application.
 
-### How to Run 🏃‍♀️
+> **About this project:** The application code is based on an existing open-source Django/React e-commerce app. My work in this repository is the DevOps layer: containerization, CI/CD, infrastructure as code, automated tests, and deployment automation. The project was originally built in 2024 as my DevOps course final project and is being modernized in 2026 (see the roadmap below).
 
-```shell
-1 Clone This Repo
-2 cd backend
-3 python -m venv env
-4 .\env\Scripts\activate
-5 pip install -r requirements.txt 
-6 python manage.py runserver
+## What I built
 
+- **Docker** — containerized the Django application (`Dockerfile`) for consistent builds and deployment.
+- **Jenkins CI/CD** — a declarative pipeline (`Jenkinsfile`) that checks out the code, builds the Docker image, pushes it to Docker Hub, runs the container on a Docker agent, executes the test suite, and sends Slack notifications on success/failure.
+- **Terraform on AWS** (`main.tf`, region `il-central-1`) — provisions EC2 instances (Jenkins controller, Ubuntu Docker agent, MySQL, Windows), an S3 bucket, an IAM role/policy with an instance profile, and a security group. Instances are bootstrapped with `user_data` scripts.
+- **Database backups** — a scheduled MySQL dump on the database instance, uploaded to S3 by a cron job.
+- **Automated tests** — pytest + pytest-django tests for user and product APIs (`tests/`).
+
+## Architecture (2024 version)
+
+```mermaid
+flowchart LR
+    GH[GitHub repo] --> J[Jenkins controller<br/>EC2]
+    J -->|build & push image| DH[Docker Hub]
+    J -->|run container| AG[Ubuntu Docker agent<br/>EC2]
+    J -->|pytest| T[Tests]
+    J -->|notify| SL[Slack]
+    TF[Terraform] --> AWS[AWS: EC2 / S3 / IAM / SG]
+    DB[(MySQL<br/>EC2)] -->|cron backup| S3[(S3 bucket)]
 ```
 
-### 📷 Project Screenshots
+## Run it locally (current state)
 
-![ss](./ss/ss1.png)
-![ss](./ss/ss2.png)
-![ss](./ss/ss3.png)
-![ss](./ss/ss4.png)
-![ss](./ss/ss5.png)
-![ss](./ss/ss6.png)
+```bash
+docker build -t ecommerce-django-react .
+docker run -p 80:80 ecommerce-django-react
+```
 
-### 🚀 Project Features
+Then open http://localhost
 
-A completely customized eCommerce / shopping cart application using Django, REACT and REDUX with the following functionality:
+## Repository layout
 
-- Full featured shopping cart
-- Product reviews and Ratings
-- Top products carousel
-- Product pagination
-- Product search feature
-- User profile with orders
-- Admin product management
-- Admin user management
-- Admin Order details page
-- Mark orders as a delivered option
-- Checkout process (shipping, payment method, etc)
-- PayPal / credit card integration
+| Path | Purpose |
+| --- | --- |
+| `backend/`, `base/` | Django project and application code |
+| `frontend/` | React frontend (prebuilt bundle in `frontend/build`) |
+| `tests/` | pytest-django API tests |
+| `Dockerfile` | Application container image |
+| `Jenkinsfile` | CI/CD pipeline |
+| `main.tf` | AWS infrastructure as code |
+
+## 2026 modernization roadmap
+
+- [x] Rewrite README with architecture and project scope
+- [ ] Move secrets and settings to environment variables; remove committed database/secrets from git
+- [ ] Production Dockerfile: gunicorn, non-root user, healthcheck, `.dockerignore`
+- [ ] `docker-compose` stack with PostgreSQL for local development
+- [ ] GitHub Actions CI: tests before image build, push to GHCR
+- [ ] Kubernetes deployment with Helm chart on a local cluster (k3s/kind)
+- [ ] GitOps with Argo CD
+- [ ] Terraform refactor: variables, least-privilege security groups, remote state
+- [ ] Monitoring: Prometheus + Grafana dashboard and alert, plus a runbook
+- [ ] Incident drill: broken deployment and rollback, documented
+
+## Application features (upstream app)
+
+Shopping cart, product reviews and ratings, product search and pagination, user profiles and orders, admin product/user/order management, and checkout with PayPal/credit-card integration.
