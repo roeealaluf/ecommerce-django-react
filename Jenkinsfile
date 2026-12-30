@@ -18,6 +18,14 @@ pipeline {
                 git branch: 'main', url: GIT_REPO
             }
         }
+        // Tests run before build/push/deploy. The original order
+        // published the image first and tested afterwards.
+        stage('Test') {
+            agent { label 'My-Ubuntu' }
+            steps {
+                sh 'DJANGO_SECRET_KEY=ci-throwaway-not-a-real-secret DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,testserver python3 -m pytest'
+            }
+        }
         stage('Build') {
             agent { label 'My-Ubuntu' }
             steps {
@@ -48,17 +56,10 @@ pipeline {
             agent { label 'My-Ubuntu' }
             steps {
                 script {
-                    sh "docker run -d --name roee -p 80:80 roeealaluf/ecommerceproject:${env.BUILD_NUMBER}"
+                    sh "docker run -d --name roee -p 8000:8000 roeealaluf/ecommerceproject:${env.BUILD_NUMBER}"
         }
     }             
 }
-        stage('Test') {
-            agent { label 'My-Ubuntu' }
-            steps {
-                sh 'python3 -m pytest'
-
-            }
-        }
     }
 
     post {
