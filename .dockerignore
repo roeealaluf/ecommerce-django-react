@@ -9,3 +9,7 @@ ss
 *.tfstate
 *.tfstate.*
 .terraform
+
+# Local database / generated files
+db.sqlite3
+staticfiles/

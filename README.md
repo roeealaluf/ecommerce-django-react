@@ -25,14 +25,28 @@ flowchart LR
     DB[(MySQL<br/>EC2)] -->|cron backup| S3[(S3 bucket)]
 ```
 
-## Run it locally (current state)
+## Run it locally
+
+The full stack (Django + PostgreSQL) runs with Docker Compose:
 
 ```bash
-docker build -t ecommerce-django-react .
-docker run -p 80:80 ecommerce-django-react
+cp .env.example .env   # then edit .env: set a real DJANGO_SECRET_KEY
+docker compose up --build
 ```
 
-Then open http://localhost
+Then open http://localhost:8000
+
+Migrations run automatically on container start. To load the demo
+product catalogue into the empty database:
+
+```bash
+docker compose exec web python manage.py seed_demo
+```
+
+Configuration comes from environment variables (see `.env.example`):
+`DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS` and the
+`POSTGRES_*` database settings. Without `POSTGRES_HOST` set, Django
+falls back to a local SQLite database for plain (non-Docker) runs.
 
 ## Repository layout
 
@@ -48,9 +62,9 @@ Then open http://localhost
 ## 2026 modernization roadmap
 
 - [x] Rewrite README with architecture and project scope
-- [ ] Move secrets and settings to environment variables; remove committed database/secrets from git
-- [ ] Production Dockerfile: gunicorn, non-root user, healthcheck, `.dockerignore`
-- [ ] `docker-compose` stack with PostgreSQL for local development
+- [x] Move secrets and settings to environment variables; remove committed database/secrets from git
+- [x] Production Dockerfile: gunicorn, non-root user, healthcheck, `.dockerignore`
+- [x] `docker-compose` stack with PostgreSQL for local development
 - [ ] GitHub Actions CI: tests before image build, push to GHCR
 - [ ] Kubernetes deployment with Helm chart on a local cluster (k3s/kind)
 - [ ] GitOps with Argo CD
